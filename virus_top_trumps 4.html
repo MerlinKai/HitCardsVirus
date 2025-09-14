@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top Trumps - Virus y Bacterias (Multijugador)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .game-container {
+            max-width: 1200px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .setup-container {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .setup-container h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #28a745, #20c997);
+        }
+
+        .room-code {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 2px dashed #667eea;
+        }
+
+        .room-code h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .code-display {
+            font-size: 36px;
+            font-weight: bold;
+            color: #667eea;
+            letter-spacing: 3px;
+        }
+
+        .players-list {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .players-list h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .player-item {
+            background: white;
+            padding: 8px 15px;
+            margin: 5px 0;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .player-status {
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            color: white;
+        }
+
+        .status-ready { background: #28a745; }
+        .status-waiting { background: #ffc107; }
+        .status-host { background: #667eea; }
+
+        .game-board {
+            display: none;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .game-info {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .current-player {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .round-info {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .waiting-message {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .my-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .my-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .player-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .cards-count {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .card-image-container {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .card-image {
+            width: 350px;
+            height: 480px;
+            object-fit: cover;
+            border-radius: 15px;
+            border: 3px solid #ddd;
+            background: #f0f0f0;
+            margin: 0 auto;
+            display: block;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .card-image-placeholder {
+            width: 350px;
+            height: 480px;
+            border-radius: 15px;
+            border: 3px solid #ddd;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            font-size: 16px;
+            color: #666;
+        }
+
+        .pathogen-name {
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            transition: background-color 0.3s;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stat-button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .stat-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .winner-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .winner-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            animation: bounceIn 0.6s;
+            max-width: 500px;
+            margin: 20px;
+        }
+
+        .winner-content h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 32px;
+        }
+
+        .continue-btn {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.3s;
+        }
+
+        .continue-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .game-over {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        .game-over h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 36px;
+        }
+
+        .final-winner {
+            font-size: 24px;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 1px solid #f5c6cb;
+        }
+
+        .connection-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 15px;
+            border-radius: 20px;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .connected { background: #28a745; }
+        .connecting { background: #ffc107; }
+        .disconnected { background: #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="connection-status" id="connectionStatus">Desconectado</div>
+    
+    <div class="game-container">
+        <h1>🦠 Top Trumps - Virus y Bacterias (Multijugador) 🧬</h1>
+        
+        <!-- Menú principal -->
+        <div class="setup-container" id="mainMenu">
+            <h2>Selecciona una opción</h2>
+            <button class="btn" onclick="showCreateRoom()">Crear Sala</button>
+            <button class="btn btn-secondary" onclick="showJoinRoom()">Unirse a Sala</button>
+        </div>
+
+        <!-- Crear sala -->
+        <div class="setup-container" id="createRoom" style="display:none;">
+            <h2>Crear Nueva Sala</h2>
+            <div class="input-group">
+                <label for="hostName">Tu nombre:</label>
+                <input type="text" id="hostName" placeholder="Introduce tu nombre" value="Jugador 1">
+            </div>
+            <button class="btn" onclick="createRoom()">Crear Sala</button>
+            <button class="btn btn-secondary" onclick="backToMenu()">Volver</button>
+        </div>
+
+        <!-- Unirse a sala -->
+        <div class="setup-container" id="joinRoom" style="display:none;">
+            <h2>Unirse a Sala</h2>
+            <div class="input-group">
+                <label for="playerName">Tu nombre:</label>
+                <input type="text" id="playerName" placeholder="Introduce tu nombre">
+            </div>
+            <div class="input-group">
+                <label for="roomCode">Código de sala:</label>
+                <input type="text" id="roomCode" placeholder="Código de 4 dígitos" maxlength="4">
+            </div>
+            <button class="btn" onclick="joinRoom()">Unirse</button>
+            <button class="btn btn-secondary" onclick="backToMenu()">Volver</button>
+        </div>
+
+        <!-- Lobby de espera -->
+        <div class="setup-container" id="lobby" style="display:none;">
+            <div class="room-code">
+                <h3>Código de la Sala</h3>
+                <div class="code-display" id="displayRoomCode">----</div>
+                <p>Comparte este código con otros jugadores</p>
+            </div>
+            
+            <div class="players-list">
+                <h4>Jugadores conectados:</h4>
+                <div id="playersList">
+                    <!-- Lista de jugadores se generará aquí -->
+                </div>
+            </div>
+            
+            <button class="btn" id="startGameBtn" onclick="startMultiplayerGame()" style="display:none;">
+                ¡Comenzar Juego!
+            </button>
+            
+            <div id="waitingForHost" style="display:none;">
+                <p>Esperando a que el host inicie el juego...</p>
+            </div>
+        </div>
+
+        <!-- Tablero de juego -->
+        <div class="game-board" id="gameBoard">
+            <div class="game-info">
+                <div class="current-player" id="currentPlayer">Esperando...</div>
+                <div class="round-info" id="roundInfo">Conectando al juego...</div>
+                <div class="waiting-message" id="waitingMessage" style="display:none;">
+                    Esperando a que el jugador activo elija una característica...
+                </div>
+            </div>
+            
+            <div id="myCardContainer">
+                <!-- Mi carta actual se mostrará aquí -->
+            </div>
+        </div>
+    </div>
+
+    <div class="winner-modal" id="winnerModal">
+        <div class="winner-content">
+            <h2 id="winnerTitle">¡Resultado de la ronda!</h2>
+            <div id="roundResults">
+                <!-- Resultados de la ronda se mostrarán aquí -->
+            </div>
+            <button class="continue-btn" onclick="continueToNextRound()">Continuar</button>
+        </div>
+    </div>
+
+    <script>
+        // Datos de ejemplo de virus y bacterias
+        const pathogensData = [
+            { name: "COVID-19", contagioso: 85, mortalidad: 15, frecuencia: 90, image: "covid19.jpg" },
+            { name: "Influenza", contagioso: 70, mortalidad: 5, frecuencia: 80, image: "influenza.jpg" },
+            { name: "Tuberculosis", contagioso: 40, mortalidad: 45, frecuencia: 30, image: "tuberculosis.jpg" },
+            { name: "Malaria", contagioso: 60, mortalidad: 35, frecuencia: 40, image: "malaria.jpg" },
+            { name: "Ébola", contagioso: 30, mortalidad: 90, frecuencia: 5, image: "ebola.jpg" },
+            { name: "Sarampión", contagioso: 95, mortalidad: 10, frecuencia: 25, image: "sarampion.jpg" },
+            { name: "VIH", contagioso: 20, mortalidad: 80, frecuencia: 35, image: "vih.jpg" },
+            { name: "Hepatitis B", contagioso: 50, mortalidad: 25, frecuencia: 45, image: "hepatitisb.jpg" },
+            { name: "Cólera", contagioso: 75, mortalidad: 30, frecuencia: 20, image: "colera.jpg" },
+            { name: "Peste Bubónica", contagioso: 60, mortalidad: 85, frecuencia: 2, image: "peste.jpg" },
+            { name: "Salmonella", contagioso: 65, mortalidad: 8, frecuencia: 70, image: "salmonella.jpg" },
+            { name: "E. Coli", contagioso: 55, mortalidad: 12, frecuencia: 60, image: "ecoli.jpg" },
+            { name: "Varicela", contagioso: 90, mortalidad: 2, frecuencia: 50, image: "varicela.jpg" },
+            { name: "Dengue", contagioso: 45, mortalidad: 20, frecuencia: 55, image: "dengue.jpg" },
+            { name: "Zika", contagioso: 40, mortalidad: 1, frecuencia: 15, image: "zika.jpg" },
+            { name: "Chikungunya", contagioso: 35, mortalidad: 3, frecuencia: 25, image: "chikungunya.jpg" }
+        ];
+
+        // Variables del juego
+        let gameState = {
+            roomCode: null,
+            playerName: null,
+            isHost: false,
+            players: [],
+            myCards: [],
+            currentCard: null,
+            currentPlayerTurn: null,
+            round: 1,
+            gameStarted: false,
+            waitingForChoice: false
+        };
+
+        // Simulación de conexión multijugador (en una implementación real usarías WebSockets)
+        let gameData = {};
+
+        function updateConnectionStatus(status) {
+            const statusEl = document.getElementById('connectionStatus');
+            statusEl.className = `connection-status ${status}`;
+            const messages = {
+                connected: 'Conectado',
+                connecting: 'Conectando...',
+                disconnected: 'Desconectado'
+            };
+            statusEl.textContent = messages[status] || 'Desconocido';
+        }
+
+        function showCreateRoom() {
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('createRoom').style.display = 'block';
+        }
+
+        function showJoinRoom() {
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('joinRoom').style.display = 'block';
+        }
+
+        function backToMenu() {
+            document.getElementById('createRoom').style.display = 'none';
+            document.getElementById('joinRoom').style.display = 'none';
+            document.getElementById('mainMenu').style.display = 'block';
+        }
+
+        function generateRoomCode() {
+            return Math.floor(1000 + Math.random() * 9000).toString();
+        }
+
+        function createRoom() {
+            const hostName = document.getElementById('hostName').value.trim();
+            if (!hostName) {
+                alert('Por favor, introduce tu nombre');
+                return;
+            }
+
+            updateConnectionStatus('connecting');
+            
+            // Generar código de sala
+            gameState.roomCode = generateRoomCode();
+            gameState.playerName = hostName;
+            gameState.isHost = true;
+            
+            // Inicializar datos de la sala
+            gameData[gameState.roomCode] = {
+                host: hostName,
+                players: [{
+                    name: hostName,
+                    ready: true,
+                    cards: [],
+                    isHost: true
+                }],
+                gameStarted: false,
+                currentPlayerIndex: 0,
+                round: 1
+            };
+
+            // Mostrar lobby
+            showLobby();
+            updateConnectionStatus('connected');
+        }
+
+        function joinRoom() {
+            const playerName = document.getElementById('playerName').value.trim();
+            const roomCode = document.getElementById('roomCode').value.trim();
+
+            if (!playerName || !roomCode) {
+                alert('Por favor, completa todos los campos');
+                return;
+            }
+
+            if (roomCode.length !== 4) {
+                alert('El código debe tener 4 dígitos');
+                return;
+            }
+
+            updateConnectionStatus('connecting');
+
+            // Verificar si la sala existe
+            if (!gameData[roomCode]) {
+                alert('Sala no encontrada. Verifica el código.');
+                updateConnectionStatus('disconnected');
+                return;
+            }
+
+            if (gameData[roomCode].gameStarted) {
+                alert('El juego ya ha comenzado en esta sala.');
+                updateConnectionStatus('disconnected');
+                return;
+            }
+
+            // Unirse a la sala
+            gameState.roomCode = roomCode;
+            gameState.playerName = playerName;
+            gameState.isHost = false;
+
+            gameData[roomCode].players.push({
+                name: playerName,
+                ready: true,
+                cards: [],
+                isHost: false
+            });
+
+            showLobby();
+            updateConnectionStatus('connected');
+        }
+
+        function showLobby() {
+            document.getElementById('createRoom').style.display = 'none';
+            document.getElementById('joinRoom').style.display = 'none';
+            document.getElementById('lobby').style.display = 'block';
+            
+            document.getElementById('displayRoomCode').textContent = gameState.roomCode;
+            updatePlayersListDisplay();
+            
+            if (gameState.isHost) {
+                document.getElementById('startGameBtn').style.display = 'block';
+                document.getElementById('waitingForHost').style.display = 'none';
+            } else {
+                document.getElementById('startGameBtn').style.display = 'none';
+                document.getElementById('waitingForHost').style.display = 'block';
+            }
+        }
+
+        function updatePlayersListDisplay() {
+            const playersList = document.getElementById('playersList');
+            const roomData = gameData[gameState.roomCode];
+            
+            playersList.innerHTML = '';
+            roomData.players.forEach(player => {
+                const playerDiv = document.createElement('div');
+                playerDiv.className = 'player-item';
+                
+                const statusClass = player.isHost ? 'status-host' : 'status-ready';
+                const statusText = player.isHost ? 'HOST' : 'LISTO';
+                
+                playerDiv.innerHTML = `
+                    <span>${player.name}</span>
+                    <span class="player-status ${statusClass}">${statusText}</span>
+                `;
+                playersList.appendChild(playerDiv);
+            });
+        }
+
+        function startMultiplayerGame() {
+            const roomData = gameData[gameState.roomCode];
+            
+            if (roomData.players.length < 2) {
+                alert('Se necesitan al menos 2 jugadores para comenzar');
+                return;
+            }
+
+            // Repartir cartas
+            const shuffledPathogens = [...pathogensData].sort(() => Math.random() - 0.5);
+            const cardsPerPlayer = Math.floor(shuffledPathogens.length / roomData.players.length);
+            
+            roomData.players.forEach((player, index) => {
+                player.cards = shuffledPathogens.slice(index * cardsPerPlayer, (index + 1) * cardsPerPlayer);
+            });
+
+            roomData.gameStarted = true;
+            roomData.currentPlayerIndex = 0;
+            roomData.waitingForChoice = true;
+
+            // Actualizar estado local
+            gameState.gameStarted = true;
+            const myPlayerData = roomData.players.find(p => p.name === gameState.playerName);
+            gameState.myCards = myPlayerData ? myPlayerData.cards : [];
+            gameState.currentCard = gameState.myCards.length > 0 ? gameState.myCards[0] : null;
+
+            // Mostrar tablero de juego
+            document.getElementById('lobby').style.display = 'none';
+            document.getElementById('gameBoard').style.display = 'block';
+            
+            updateGameDisplay();
+        }
+
+        function updateGameDisplay() {
+            const roomData = gameData[gameState.roomCode];
+            if (!roomData) return;
+
+            const currentPlayer = roomData.players[roomData.currentPlayerIndex];
+            const isMyTurn = currentPlayer && currentPlayer.name === gameState.playerName;
+
+            document.getElementById('currentPlayer').textContent = `Turno de: ${currentPlayer ? currentPlayer.name : 'Esperando...'}`;
+            document.getElementById('roundInfo').textContent = `Ronda ${roomData.round} - ${isMyTurn ? 'Tu turno: elige una característica' : 'Esperando...'}`;
+
+            // Mostrar/ocultar mensaje de espera
+            if (isMyTurn && roomData.waitingForChoice) {
+                document.getElementById('waitingMessage').style.display = 'none';
+            } else {
+                document.getElementById('waitingMessage').style.display = 'block';
+            }
+
+            // Mostrar mi carta actual
+            displayMyCard(isMyTurn && roomData.waitingForChoice);
+        }
+
+        function displayMyCard(canPlay) {
+            const container = document.getElementById('myCardContainer');
+            
+            if (!gameState.currentCard) {
+                container.innerHTML = '<div class="my-card"><p>No tienes más cartas</p></div>';
+                return;
+            }
+
+            const card = gameState.currentCard;
+            container.innerHTML = `
+                <div class="my-card">
+                    <div class="card-header">
+                        <div class="player-name">${gameState.playerName}</div>
+                        <div class="cards-count">${gameState.myCards.length} cartas restantes</div>
+                    </div>
+                    <div class="card-image-container">
+                        <img class="card-image" src="${card.image}" alt="${card.name}" 
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="card-image-placeholder" style="display:none;">
+                            Imagen: ${card.image}
+                        </div>
+                    </div>
+                    <div class="pathogen-name">${card.name}</div>
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-label">Contagioso</div>
+                            <div class="stat-value">${card.contagioso}</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">Mortalidad</div>
+                            <div class="stat-value">${card.mortalidad}</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">Frecuencia</div>
+                            <div class="stat-value">${card.frecuencia}</div>
+                        </div>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="stat-button" onclick="playStat('contagioso')" ${!canPlay ? 'disabled' : ''}>Contagioso</button>
+                        <button class="stat-button" onclick="playStat('mortalidad')" ${!canPlay ? 'disabled' : ''}>Mortalidad</button>
+                        <button class="stat-button" onclick="playStat('frecuencia')" ${!canPlay ? 'disabled' : ''}>Frecuencia</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function playStat(stat) {
+            const roomData = gameData[gameState.roomCode];
+            if (!roomData || !roomData.waitingForChoice) return;
+
+            const currentPlayer = roomData.players[roomData.currentPlayerIndex];
+            if (currentPlayer.name !== gameState.playerName) return;
+
+            // Determinar ganador
+            let winner = roomData.players[0];
+            let winnerIndex = 0;
+            const activePlayers = roomData.players.filter(p => p.cards.length > 0);
+
+            for (let i = 1; i < activePlayers.length; i++) {
+                if (activePlayers[i].cards[0][stat] > winner.cards[0][stat]) {
+                    winner = activePlayers[i];
+                    winnerIndex = activePlayers.indexOf(winner);
+                }
+            }
+
+            roomData.selectedStat = stat;
+            roomData.roundWinner = winner;
+            roomData.waitingForChoice = false;
+
+            showRoundResults(stat, winner, activePlayers);
+        }
+
+        function showRoundResults(stat, winner, activePlayers) {
+            document.getElementById('winnerTitle').textContent = `¡Ha ganado ${winner.name}!`;
+            
+            let resultsHTML = `
+                <div style="margin-bottom: 20px;">
+                    <h3>Característica jugada: ${stat.charAt(0).toUpperCase() + stat.slice(1)}</h3>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+            `;
+
+            activePlayers.forEach(player => {
+                const isWinner = player.name === winner.name;
+                const card = player.cards[0];
+                resultsHTML += `
+                    <div style="background: ${isWinner ? '#d4edda' : '#f8f9fa'}; padding: 15px; border-radius: 10px; border: ${isWinner ? '3px solid #28a745' : '1px solid #ddd'};">
+                        <h4 style="margin-bottom: 10px; color: ${isWinner ? '#155724' : '#333'};">${player.name}</h4>
+                        <div style="font-size: 14px; color: #666; margin-bottom: 8px;">${card.name}</div>
+                        <div style="font-size: 24px; font-weight: bold; color: ${isWinner ? '#28a745' : '#333'};">${card[stat]}</div>
+                        ${isWinner ? '<div style="font-size: 12px; color: #28a745; margin-top: 5px;">🏆 GANADOR</div>' : ''}
+                    </div>
+                `;
+            });
+
+            resultsHTML += '</div>';
+            
+            document.getElementById('roundResults').innerHTML = resultsHTML;
+            document.getElementById('winnerModal').style.display = 'flex';
+        }
+
+        function continueToNextRound() {
+            document.getElementById('winnerModal').style.display = 'none';
+            
+            const roomData = gameData[gameState.roomCode];
+            if (!roomData) return;
+
+            // El ganador recibe todas las cartas jugadas
+            const activePlayers = roomData.players.filter(p => p.cards.length > 0);
+            const collectedCards = [];
+            
+            activePlayers.forEach(player => {
+                collectedCards.push(player.cards.shift());
+            });
+            
+            // Agregar cartas al ganador
+            roomData.roundWinner.cards.push(...collectedCards);
+            
+            // Verificar si el juego ha terminado
+            const remainingPlayers = roomData.players.filter(p => p.cards.length > 0);
+            if (remainingPlayers.length === 1) {
+                showGameOver(remainingPlayers[0].name);
+                return;
+            }
+            
+            // Avanzar al siguiente jugador activo
+            do {
+                roomData.currentPlayerIndex = (roomData.currentPlayerIndex + 1) % roomData.players.length;
+            } while (roomData.players[roomData.currentPlayerIndex].cards.length === 0);
+            
+            roomData.round++;
+            roomData.waitingForChoice = true;
+            
+            // Actualizar mi carta actual
+            const myPlayerData = roomData.players.find(p => p.name === gameState.playerName);
+            if (myPlayerData && myPlayerData.cards.length > 0) {
+                gameState.myCards = myPlayerData.cards;
+                gameState.currentCard = myPlayerData.cards[0];
+            } else {
+                gameState.currentCard = null;
+            }
+            
+            updateGameDisplay();
+        }
+
+        function showGameOver(finalWinner) {
+            const container = document.getElementById('myCardContainer');
+            container.innerHTML = `
+                <div class="game-over">
+                    <h2>🏆 ¡JUEGO TERMINADO! 🏆</h2>
+                    <div class="final-winner">¡${finalWinner} ha ganado el juego!</div>
+                    <p>¡Felicidades! Has demostrado ser el mejor conocedor de virus y bacterias.</p>
+                    <button class="btn" onclick="location.reload()">Jugar de Nuevo</button>
+                </div>
+            `;
+            
+            document.querySelector('.game-info').style.display = 'none';
+        }
+
+        // Simular actualizaciones en tiempo real (en una implementación real usarías WebSockets)
+        function simulateRealTimeUpdates() {
+            setInterval(() => {
+                if (gameState.gameStarted && gameState.roomCode) {
+                    updateGameDisplay();
+                    updatePlayersListDisplay();
+                }
+            }, 1000);
+        }
+
+        // Inicializar actualizaciones simuladas
+        simulateRealTimeUpdates();
+        
+        // Inicializar estado de conexión
+        updateConnectionStatus('disconnected');
+    </script>
+</body>
+</html>
